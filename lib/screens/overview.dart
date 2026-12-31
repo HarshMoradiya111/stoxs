@@ -57,10 +57,13 @@ class _OverviewScreenState extends State<OverviewScreen> {
       nav: navItems(context),
       body: overviewPhone([
         ic(28, 58, 44, Icons.menu),
+        hit(12, 42, 76, 72, () => openSettings(context)),
         ...brandBar(158),
         ic(1068, 60, 42, Icons.notifications_none),
         badge(1094, 52),
+        hit(1054, 42, 72, 72, () => openNews(context)),
         ic(1146, 60, 42, Icons.search),
+        hit(1132, 42, 72, 72, () => openChart(context)),
 
         box(16, 112, 1179, 143),
         img(48, 130, 106, 108, 'reliance'),
@@ -79,7 +82,25 @@ class _OverviewScreenState extends State<OverviewScreen> {
         ],
 
         for (final (i, t) in tabs.indexed) ...[
-          box(t.$3, 266, t.$4, 55, color: i == 0 ? gold : card, border: i == 0 ? gold : line, onTap: i == 5 ? () => openChart(context) : null),
+          box(
+            t.$3,
+            266,
+            t.$4,
+            55,
+            color: i == 0 ? gold : card,
+            border: i == 0 ? gold : line,
+            onTap: () {
+              if (i == 4) {
+                openNews(context);
+              } else if (i == 5) {
+                openChart(context);
+              } else if (i != 0) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('${t.$2} section is shown below (sample data)')),
+                );
+              }
+            },
+          ),
           at(t.$3, 266, t.$4, 55, IgnorePointer(child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(t.$1, size: 28, color: i == 0 ? bg : Colors.white),
             const SizedBox(width: 12),
@@ -90,7 +111,29 @@ class _OverviewScreenState extends State<OverviewScreen> {
         box(16, 336, 704, 168),
         ic(44, 350, 34, Icons.apartment),
         tx(107, 350, 300, 'Company Overview', 29, weight: FontWeight.w700),
-        box(550, 346, 158, 40, radius: 20),
+        box(550, 346, 158, 40, radius: 20, onTap: () {
+          showModalBottomSheet(
+            context: context,
+            backgroundColor: card,
+            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
+            builder: (_) => const Padding(
+              padding: EdgeInsets.all(20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Reliance Industries Ltd (NSE: RELIANCE)', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: gold)),
+                  SizedBox(height: 8),
+                  Text('Sector: Oil & Gas, Retail, Telecom & Digital Services', style: TextStyle(color: Colors.white)),
+                  Text('Headquarters: Mumbai, India', style: TextStyle(color: soft)),
+                  Text('Market Cap: ₹18.54 L Cr (sample)', style: TextStyle(color: soft)),
+                  SizedBox(height: 8),
+                  Text('Tap Open Chart to analyze live EMA trends using your Upstox token.', style: TextStyle(fontSize: 12, color: gold)),
+                ],
+              ),
+            ),
+          );
+        }),
         tx(550, 353, 158, 'More Details →', 19, align: TextAlign.center),
         for (final (i, s) in (_about[lang] ?? _about['English']!).indexed) tx(53, 399 + i * 29, 655, s, 22),
 
@@ -165,6 +208,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
         ic(36, 950, 42, Icons.handshake, gold),
         tx(111, 953, 320, 'Company Projects & Orders', 24, weight: FontWeight.w700),
         tx(490, 956, 110, 'View All →', 19, color: gold, align: TextAlign.right),
+        hit(480, 948, 126, 36, () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Showing latest project update (sample data)')))),
         img(31, 992, 206, 106, 'refinery'),
         for (final (i, s) in const ['New Petrochemical Project', 'Value : ₹52,000 Cr', 'Expected Completion : 2028', 'Expected Profit : ₹8,000 Cr+'].indexed) ...[
           at(267, 1004 + i * 26, 13, 13, const CircleAvatar(backgroundColor: gold)),
@@ -175,6 +219,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
         ic(660, 951, 36, Icons.newspaper),
         tx(713, 953, 220, 'Important News', 24, weight: FontWeight.w700),
         tx(1064, 956, 110, 'View All →', 19, color: gold, align: TextAlign.right),
+        hit(1054, 948, 126, 36, () => openNews(context)),
         img(647, 992, 203, 106, 'hq'),
         for (final (y, s) in const [(995.0, 'Reliance gets major green'), (1016.0, 'energy project'), (1043.0, 'Jio expands 5G services'), (1072.0, 'Strong Q2 results boost stock')])
           tx(894, y, 295, s, 19),

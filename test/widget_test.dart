@@ -1,12 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:stoxs/screens/alerts.dart';
+import 'package:stoxs/screens/calculators.dart';
 import 'package:stoxs/screens/chart.dart';
+import 'package:stoxs/screens/ipo.dart';
 import 'package:stoxs/screens/live.dart';
 import 'package:stoxs/screens/home.dart';
+import 'package:stoxs/screens/mutual_funds.dart';
+import 'package:stoxs/screens/news.dart';
 import 'package:stoxs/screens/overview.dart';
+import 'package:stoxs/screens/portfolio.dart';
+import 'package:stoxs/screens/research.dart';
+import 'package:stoxs/screens/screener.dart';
+import 'package:stoxs/screens/settings.dart';
+import 'package:stoxs/screens/watchlist.dart';
 
 void main() {
-  const screens = <String, Widget>{'home': HomeScreen(), 'chart': ChartScreen(), 'overview': OverviewScreen(), 'ema': LiveEma()};
+  const screens = <String, Widget>{
+    'home': HomeScreen(),
+    'chart': ChartScreen(),
+    'overview': OverviewScreen(),
+    'ema': LiveEma(),
+    'watchlist': WatchlistScreen(),
+    'news': NewsScreen(),
+    'settings': SettingsScreen(),
+    'mutual_funds': MutualFundsScreen(),
+    'portfolio': PortfolioScreen(),
+    'screener': ScreenerScreen(),
+    'research': ResearchScreen(),
+    'calculators': CalculatorsScreen(),
+    'ipo': IpoScreen(),
+    'alerts': AlertsScreen(),
+  };
   const sizes = <String, (Size, double)>{
     'small phone 320x568': (Size(640, 1136), 2),
     'android phone 360x800': (Size(1080, 2400), 3),

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'data/i18n.dart';
+import 'data/profile.dart';
 import 'screens/home.dart';
 import 'ui.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
@@ -11,6 +13,8 @@ void main() {
     statusBarIconBrightness: Brightness.light,
     systemNavigationBarColor: navBg,
   ));
+  final profile = await readProfile();
+  appLanguage.value = profile.language;
   runApp(const StoxsApp());
 }
 
