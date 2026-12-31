@@ -27,24 +27,32 @@ List<double> sampleDaily() {
   return [for (final p in list) p * scale];
 }
 
-/// Keeps the last value of each 5-day week (sample data has no holidays).
-List<T> weekEnds<T>(List<T> v) => [for (var i = 4; i < v.length; i += 5) v[i]];
+/// Keeps the last value of each calendar week (Monday to Sunday).
+List<T> weekEnds<T>(List<T> v, List<DateTime> d) {
+  int week(DateTime x) => (DateTime.utc(x.year, x.month, x.day).millisecondsSinceEpoch ~/ 86400000 + 3) ~/ 7;
+  return [for (var i = 0; i < v.length; i++) if (i == v.length - 1 || week(d[i]) != week(d[i + 1])) v[i]];
+}
 
 class EmaScreen extends StatefulWidget {
-  const EmaScreen({super.key});
+  const EmaScreen({super.key, required this.dates, required this.daily, required this.name, required this.sample, this.actions = const []});
+  final List<DateTime> dates;
+  final List<double> daily;
+  final String name;
+  final bool sample;
+  final List<Widget> actions;
   @override
   State<EmaScreen> createState() => _EmaScreenState();
 }
 
 class _EmaScreenState extends State<EmaScreen> {
-  final daily = sampleDaily();
+  List<double> get daily => widget.daily;
   bool weekly = true;
   final shown = {...lengths};
 
   @override
   Widget build(BuildContext context) {
-    final closes = weekly ? weekEnds(daily) : daily;
-    final lines = {for (final n in lengths) n: weekly ? weekEnds(ema(daily, n)) : ema(daily, n)};
+    final closes = weekly ? weekEnds(daily, widget.dates) : daily;
+    final lines = {for (final n in lengths) n: weekly ? weekEnds(ema(daily, n), widget.dates) : ema(daily, n)};
     final price = closes.last;
     final last = {for (final n in lengths) n: lines[n]!.last};
     final ready = last.values.every((v) => v != null);
@@ -79,10 +87,10 @@ class _EmaScreenState extends State<EmaScreen> {
 
     return Scaffold(
       backgroundColor: bg,
-      appBar: AppBar(backgroundColor: navBg, title: const Text('Reliance · EMA Analysis')),
+      appBar: AppBar(backgroundColor: navBg, title: Text(widget.name), actions: widget.actions),
       body: SafeArea(
         child: ListView(padding: const EdgeInsets.all(12), children: [
-          const Text('Sample data, not live prices', style: TextStyle(color: gold)),
+          Text(widget.sample ? 'Sample data. Add your API token in Settings.' : 'Upstox data up to ${widget.dates.last.toString().substring(0, 10)}', style: const TextStyle(color: gold)),
           const SizedBox(height: 8),
           SegmentedButton<bool>(
             segments: const [ButtonSegment(value: true, label: Text('Weekly')), ButtonSegment(value: false, label: Text('Daily'))],

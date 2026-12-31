@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stoxs/screens/chart.dart';
-import 'package:stoxs/screens/ema.dart';
+import 'package:stoxs/screens/live.dart';
 import 'package:stoxs/screens/home.dart';
 import 'package:stoxs/screens/overview.dart';
 
 void main() {
-  const screens = <String, Widget>{'home': HomeScreen(), 'chart': ChartScreen(), 'overview': OverviewScreen(), 'ema': EmaScreen()};
+  const screens = <String, Widget>{'home': HomeScreen(), 'chart': ChartScreen(), 'overview': OverviewScreen(), 'ema': LiveEma()};
   const sizes = <String, (Size, double)>{
     'small phone 320x568': (Size(640, 1136), 2),
     'android phone 360x800': (Size(1080, 2400), 3),
