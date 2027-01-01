@@ -5,49 +5,67 @@ import '../ui.dart';
 class _NewsItem {
   const _NewsItem({
     required this.category,
+    required this.alertType,
+    required this.safety, // GREEN | YELLOW | RED
+    required this.verdict, // BUY | WAIT | AVOID
     required this.title,
     required this.source,
-    required this.time,
-    required this.summary,
+    required this.date,
+    required this.impact,
   });
-  final String category, title, source, time, summary;
+  final String category, alertType, safety, verdict, title, source, date, impact;
 }
 
 const _sampleNews = <_NewsItem>[
   _NewsItem(
+    category: 'Earnings',
+    alertType: 'Wait for Results',
+    safety: 'YELLOW',
+    verdict: 'WAIT',
+    title: 'Reliance Industries Q3 results expected within 7 days',
+    source: 'Official NSE Filing',
+    date: 'Jan 01, 2027',
+    impact: 'Possible high volatility around earnings release. Wait for clarity before acting on technical BUY signal.',
+  ),
+  _NewsItem(
     category: 'Markets',
+    alertType: 'Positive News Alert',
+    safety: 'GREEN',
+    verdict: 'BUY',
     title: 'Sensex ends higher for 3rd day, Nifty closes above 25,450',
     source: 'Business Today',
-    time: '1 hour ago',
-    summary: 'Benchmark indices extended gains led by IT, Banking, and Oil & Gas heavyweights amid steady domestic inflows.',
+    date: 'Jan 01, 2027',
+    impact: 'Broad market trend remains above key EMAs with healthy domestic inflows.',
   ),
   _NewsItem(
     category: 'RBI',
+    alertType: 'Positive News Alert',
+    safety: 'GREEN',
+    verdict: 'BUY',
     title: 'RBI keeps repo rate unchanged at 5.50%',
     source: 'Economic Times',
-    time: '2 hours ago',
-    summary: 'The Monetary Policy Committee maintained a neutral stance while highlighting resilient domestic growth.',
+    date: 'Dec 31, 2026',
+    impact: 'Stable interest rates support banking, auto, and infrastructure sentiment.',
   ),
   _NewsItem(
-    category: 'Earnings',
-    title: 'Reliance Industries posts strong Q2 revenue growth',
-    source: 'Mint',
-    time: '4 hours ago',
-    summary: 'Digital services and retail segments contributed to healthy operating margins during the quarter.',
+    category: 'Legal',
+    alertType: 'Legal Risk Alert',
+    safety: 'RED',
+    verdict: 'AVOID',
+    title: 'Regulatory review announced for select small-cap lenders',
+    source: 'SEBI / Official Release',
+    date: 'Dec 30, 2026',
+    impact: 'Elevated downside risk. Jan Nivesh pauses BUY signals on affected stocks until resolved.',
   ),
   _NewsItem(
     category: 'IPO',
+    alertType: 'Caution – Wait',
+    safety: 'YELLOW',
+    verdict: 'WAIT',
     title: 'Tata Capital upcoming IPO sees strong institutional interest',
     source: 'Moneycontrol',
-    time: '5 hours ago',
-    summary: 'Market participants are closely watching subscription demand across QIB, NII, and retail categories.',
-  ),
-  _NewsItem(
-    category: 'Markets',
-    title: 'IT stocks rally on positive global demand commentary',
-    source: 'CNBC-TV18',
-    time: '6 hours ago',
-    summary: 'TCS, Infosys, and Wipro advanced as deal pipelines remained healthy for large enterprise clients.',
+    date: 'Dec 29, 2026',
+    impact: 'Monitor valuation and listing day stability before taking any view.',
   ),
 ];
 
@@ -60,6 +78,12 @@ class NewsScreen extends StatefulWidget {
 class _NewsScreenState extends State<NewsScreen> {
   String category = 'All';
 
+  Color _safetyColor(String s) => switch (s) {
+        'GREEN' => green,
+        'RED' => red,
+        _ => gold,
+      };
+
   @override
   Widget build(BuildContext context) {
     final items = category == 'All' ? _sampleNews : _sampleNews.where((n) => n.category == category).toList();
@@ -69,7 +93,7 @@ class _NewsScreenState extends State<NewsScreen> {
       backgroundColor: bg,
       appBar: AppBar(
         backgroundColor: navBg,
-        title: const Text('Market News'),
+        title: const Text('Smart News & Alerts'),
       ),
       body: SafeArea(
         child: Center(
@@ -82,65 +106,26 @@ class _NewsScreenState extends State<NewsScreen> {
                     padding: const EdgeInsets.all(12),
                     children: [
                       const Text(
-                        'Sample market news · Connect a live news feed later',
-                        style: TextStyle(color: gold, fontSize: 12.5),
+                        'JAN NIVESH Smart News Intelligence · Shows Date, Source, Impact & Verdict (sample feed)',
+                        style: TextStyle(color: gold, fontSize: 12),
                       ),
                       const SizedBox(height: 10),
                       Wrap(
-                        spacing: 8,
+                        spacing: 6,
                         children: [
-                          for (final c in const ['All', 'Markets', 'RBI', 'Earnings', 'IPO'])
+                          for (final c in const ['All', 'Earnings', 'Markets', 'RBI', 'Legal', 'IPO'])
                             ChoiceChip(
                               label: Text(c),
                               selected: category == c,
                               selectedColor: gold,
-                              labelStyle: TextStyle(color: category == c ? bg : Colors.white, fontWeight: FontWeight.w700),
+                              visualDensity: VisualDensity.compact,
+                              labelStyle: TextStyle(color: category == c ? bg : Colors.white, fontWeight: FontWeight.w700, fontSize: 12),
                               onSelected: (_) => setState(() => category = c),
                             ),
                         ],
                       ),
                       const SizedBox(height: 10),
-                      for (final n in items)
-                        Container(
-                          margin: const EdgeInsets.only(bottom: 10),
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: card,
-                            border: Border.all(color: line),
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                    decoration: BoxDecoration(
-                                      color: gold.withValues(alpha: 0.16),
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                    child: Text(n.category, style: const TextStyle(fontSize: 11, color: gold, fontWeight: FontWeight.w700)),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      '${n.time} • ${n.source}',
-                                      textAlign: TextAlign.right,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(fontSize: 11.5, color: soft),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 8),
-                              Text(n.title, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
-                              const SizedBox(height: 6),
-                              Text(n.summary, style: const TextStyle(fontSize: 13, color: soft, height: 1.35)),
-                            ],
-                          ),
-                        ),
+                      for (final n in items) _newsCard(n),
                     ],
                   ),
                 ),
@@ -195,6 +180,59 @@ class _NewsScreenState extends State<NewsScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _newsCard(_NewsItem n) {
+    final sc = _safetyColor(n.safety);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: card,
+        border: Border.all(color: sc.withValues(alpha: 0.6)),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: BoxDecoration(color: sc.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(6)),
+                child: Text(n.alertType, style: TextStyle(fontSize: 10.5, color: sc, fontWeight: FontWeight.w800)),
+              ),
+              Text(
+                '${n.date} • ${n.source}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 11, color: soft),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(n.title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 6),
+          Text('Impact: ${n.impact}', style: const TextStyle(fontSize: 12.5, color: soft, height: 1.35)),
+          const SizedBox(height: 8),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 6,
+            children: [
+              const Text('Jan Nivesh Advice:', style: TextStyle(fontSize: 12, color: soft)),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(color: sc, borderRadius: BorderRadius.circular(6)),
+                child: Text(n.verdict, style: const TextStyle(fontSize: 11, color: bg, fontWeight: FontWeight.w900)),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

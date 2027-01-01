@@ -76,8 +76,10 @@ class _HomeScreenState extends State<HomeScreen> {
         img(105, 66, 127, 124, 'logo'),
         at(246, 93, 2, 76, const ColoredBox(color: soft)),
         at(278, 92, 370, 66, const FittedBox(
-          alignment: Alignment.centerLeft,
-          child: Text('STOXS', style: TextStyle(fontSize: 52, fontWeight: FontWeight.w800, color: gold)),
+          child: Text.rich(TextSpan(style: TextStyle(fontSize: 52, fontWeight: FontWeight.w800, color: Colors.white), children: [
+            TextSpan(text: 'JAN '),
+            TextSpan(text: 'NIVESH', style: TextStyle(color: gold)),
+          ])),
         )),
         tx(280, 157, 370, 'Invest Smart... Grow Together...', 24, italic: true),
         ic(942, 90, 52, Icons.notifications_none),

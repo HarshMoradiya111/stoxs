@@ -15,14 +15,14 @@ void main() async {
   ));
   final profile = await readProfile();
   appLanguage.value = profile.language;
-  runApp(const StoxsApp());
+  runApp(const JanNiveshApp());
 }
 
-class StoxsApp extends StatelessWidget {
-  const StoxsApp({super.key});
+class JanNiveshApp extends StatelessWidget {
+  const JanNiveshApp({super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'Stoxs',
+        title: 'Jan Nivesh',
         debugShowCheckedModeBanner: false,
         theme: ThemeData.dark(useMaterial3: true).copyWith(scaffoldBackgroundColor: bg),
         home: const HomeScreen(),

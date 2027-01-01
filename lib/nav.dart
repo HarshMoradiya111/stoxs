@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../data/i18n.dart';
 import '../data/upstox.dart';
+import 'screens/academy.dart';
 import 'screens/alerts.dart';
 import 'screens/calculators.dart';
 import 'screens/ipo.dart';
@@ -12,6 +13,7 @@ import 'screens/portfolio.dart';
 import 'screens/research.dart';
 import 'screens/screener.dart';
 import 'screens/settings.dart';
+import 'screens/tradingview_chart.dart';
 import 'screens/watchlist.dart';
 import 'ui.dart';
 
@@ -19,6 +21,8 @@ void openOverview(BuildContext c) => Navigator.push(c, MaterialPageRoute(builder
 void openChart(BuildContext c) => Navigator.push(c, MaterialPageRoute(builder: (_) => const LiveEma()));
 void openStock(BuildContext c, Stock s) => Navigator.push(c, MaterialPageRoute(builder: (_) => LiveEma(stock: s)));
 void openResearch(BuildContext c, Stock s) => Navigator.push(c, MaterialPageRoute(builder: (_) => ResearchScreen(stock: s)));
+void openTradingView(BuildContext c, Stock s) => Navigator.push(c, MaterialPageRoute(builder: (_) => TradingViewChartScreen(stock: s)));
+void openAcademy(BuildContext c) => Navigator.push(c, MaterialPageRoute(builder: (_) => const AcademyScreen()));
 void openWatchlist(BuildContext c) => Navigator.push(c, MaterialPageRoute(builder: (_) => const WatchlistScreen()));
 void openPortfolio(BuildContext c) => Navigator.push(c, MaterialPageRoute(builder: (_) => const PortfolioScreen()));
 void openScreener(BuildContext c) => Navigator.push(c, MaterialPageRoute(builder: (_) => const ScreenerScreen()));

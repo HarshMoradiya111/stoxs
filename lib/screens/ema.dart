@@ -1,11 +1,13 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import '../data/fundamentals.dart';
 import '../data/indicators.dart';
+import '../data/signal_engine.dart';
 import '../data/upstox.dart';
 import '../ui.dart';
 
 const lengths = [20, 50, 100, 200];
-const emaColors = [Color(0xFF3B9BFF), Color(0xFFFF9800), Color(0xFFBA68C8), Color(0xFFFF5252)];
+const emaColors = [Color(0xFFFF4D4D), Color(0xFF2196F3), Color(0xFF1B5E20), Color(0xFF000000)];
 const sma20Color = Color(0xFF26C6DA);
 const sma50Color = Color(0xFFFFEE58);
 const bbColor = Color(0xFF78909C);
@@ -76,6 +78,7 @@ class EmaScreen extends StatefulWidget {
     required this.daily,
     required this.name,
     required this.sample,
+    this.stock,
     this.candles,
     this.actions = const [],
     this.initialWeekly = true,
@@ -83,6 +86,7 @@ class EmaScreen extends StatefulWidget {
   });
   final List<DateTime> dates;
   final List<double> daily;
+  final Stock? stock;
   final List<Candle>? candles;
   final String name;
   final bool sample;
@@ -709,6 +713,9 @@ class _EmaScreenState extends State<EmaScreen> {
                   ],
                 )),
 
+                // JAN NIVESH 100-Point Buying Signal, Swing Targets & Risk Score
+                panel(_buildSignalSystem(dailyOhlc)),
+
                 // Expandable Profit / Loss & Risk:Reward Calculator
                 panel(Column(
                   children: [
@@ -762,6 +769,121 @@ class _EmaScreenState extends State<EmaScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildSignalSystem(List<Candle> dailyOhlc) {
+    final fund = fundamentalsFor(widget.stock ?? reliance);
+    final weeklyOhlc = weekCandles(dailyOhlc);
+    final monthlyOhlc = monthCandles(dailyOhlc);
+    final sig = evaluateSignal(daily: dailyOhlc, weekly: weeklyOhlc, monthly: monthlyOhlc, fund: fund);
+
+    final safetyCol = sig.safetyColor == 'GREEN'
+        ? green
+        : sig.safetyColor == 'RED'
+            ? red
+            : gold;
+
+    // Position Sizing for ₹1,00,000 capital @ 1.5% max risk per trade
+    const demoCapital = 100000.0;
+    const riskBudget = demoCapital * 0.015;
+    final perShareRisk = max(1.0, sig.swingEntry - sig.stopLoss);
+    final recQty = max(1, (riskBudget / perShareRisk).floor());
+
+    Widget checkRow(String label, bool pass, String note) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2.5),
+          child: Row(
+            children: [
+              Icon(pass ? Icons.check_circle : Icons.cancel, size: 15, color: pass ? green : red),
+              const SizedBox(width: 6),
+              Expanded(child: Text(label, style: const TextStyle(fontSize: 12))),
+              Text(note, style: TextStyle(fontSize: 11.5, color: pass ? green : soft, fontWeight: FontWeight.w700)),
+            ],
+          ),
+        );
+
+    Widget targetCell(String lbl, double val, Color c) => Expanded(
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
+            decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8), border: Border.all(color: c.withValues(alpha: 0.45))),
+            child: Column(
+              children: [
+                Text(lbl, style: const TextStyle(fontSize: 10, color: soft)),
+                Text('₹${val.toStringAsFixed(0)}', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: c)),
+              ],
+            ),
+          ),
+        );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Expanded(
+              child: Text('Jan Nivesh Buying Signal', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: gold)),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(color: safetyCol.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(6), border: Border.all(color: safetyCol)),
+              child: Text('${sig.safetyColor} • ${sig.totalScore}/100', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: safetyCol)),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(sig.levelLabel, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: safetyCol)),
+        Text(sig.safetyMessage, style: const TextStyle(fontSize: 11.5, color: soft)),
+        const Divider(color: line, height: 16),
+        // 8-Point Checklist
+        checkRow('1. Fundamentals (≥₹5K Cr, ROE/ROCE)', sig.passFundamental, sig.passFundamental ? 'Pass' : 'Fail'),
+        checkRow('2. Monthly EMA 50 Close', sig.passMonthlyEma50, sig.passMonthlyEma50 ? 'Above' : 'Below'),
+        checkRow('3. Weekly EMA 100 / 200 Close', sig.passWeeklyEma, sig.passWeeklyEma ? 'Above' : 'Below'),
+        checkRow('4. Daily EMA 20 Close', sig.passDailyEma20, sig.passDailyEma20 ? 'Above' : 'Below'),
+        checkRow('5. RSI (14) > 50 Momentum', sig.rsi != null && sig.rsi! > 50, sig.rsi != null ? sig.rsi!.toStringAsFixed(1) : '—'),
+        checkRow('6. MACD Bullish Crossover', sig.macdBullish, sig.macdBullish ? 'Bullish' : 'Weak'),
+        checkRow('7. ADX (14) Trend Strength', sig.adx != null && sig.adx! >= 20, sig.adx != null ? sig.adx!.toStringAsFixed(1) : '—'),
+        checkRow('8. Volume / Breakout (vs 20d avg)', sig.breakout || sig.volumeRatio >= 1.1, '${sig.volumeRatio.toStringAsFixed(2)}x'),
+        if (sig.patterns.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 6,
+            children: [
+              for (final p in sig.patterns)
+                Chip(
+                  visualDensity: VisualDensity.compact,
+                  label: Text(p, style: const TextStyle(fontSize: 11, color: bg, fontWeight: FontWeight.w700)),
+                  backgroundColor: green,
+                ),
+            ],
+          ),
+        ],
+        const SizedBox(height: 10),
+        const Text('Swing Trading Targets & Trailing SL', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: gold)),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            targetCell('SL', sig.stopLoss, red),
+            const SizedBox(width: 5),
+            targetCell('Trail SL', sig.trailingStop, gold),
+            const SizedBox(width: 5),
+            targetCell('T1', sig.target1, green),
+            const SizedBox(width: 5),
+            targetCell('T2', sig.target2, green),
+            const SizedBox(width: 5),
+            targetCell('T3', sig.target3, green),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Position Sizing (₹1L capital, 1.5% risk): ~$recQty shares (₹${(recQty * sig.swingEntry).toStringAsFixed(0)} allocated).',
+          style: const TextStyle(fontSize: 11.5, color: soft),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Score breakdown: Fund ${sig.fundamentalPts}/25 • Val ${sig.valuationPts}/15 • M ${sig.monthlyPts}/20 • W ${sig.weeklyPts}/15 • D ${sig.dailyPts}/15 • Vol ${sig.volumePts}/10. Possible buy candidate, not guaranteed profit.',
+          style: const TextStyle(fontSize: 10.5, color: soft),
+        ),
+      ],
     );
   }
 
@@ -1048,7 +1170,13 @@ class _MainChartPainter extends CustomPainter {
 
     // Indicator overlays
     for (var k = 0; k < lengths.length; k++) {
-      if (shownEmas.contains(lengths[k])) drawLine(emaLines[lengths[k]], emaColors[k], 1.7);
+      if (shownEmas.contains(lengths[k])) {
+        if (emaColors[k] == const Color(0xFF000000)) {
+          // Subtle light halo so black EMA 200 stays visible on dark background.
+          drawLine(emaLines[lengths[k]], Colors.white54, 3.4);
+        }
+        drawLine(emaLines[lengths[k]], emaColors[k], 1.9);
+      }
     }
     drawLine(sma20, sma20Color, 1.5);
     drawLine(sma50, sma50Color, 1.5);

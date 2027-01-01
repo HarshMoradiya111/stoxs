@@ -489,6 +489,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       _section('Tools & Data', Icons.apps_outlined, [
                         ListTile(
                           contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.school_outlined, color: gold),
+                          title: const Text('Jan Nivesh Academy (5 Levels)'),
+                          trailing: const Icon(Icons.chevron_right, color: soft),
+                          onTap: () => openAcademy(context),
+                        ),
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
                           leading: const Icon(Icons.filter_alt_outlined, color: gold),
                           title: const Text('Stock Screener (Tech & Fund.)'),
                           trailing: const Icon(Icons.chevron_right, color: soft),
@@ -553,7 +560,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         const ListTile(
                           contentPadding: EdgeInsets.zero,
                           leading: Icon(Icons.info_outline, color: soft),
-                          title: Text('Stoxs App'),
+                          title: Text('Jan Nivesh App'),
                           subtitle: Text('Version 1.0.0 • Built with Flutter', style: TextStyle(fontSize: 12, color: soft)),
                         ),
                       ]),

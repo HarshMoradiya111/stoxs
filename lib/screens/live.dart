@@ -75,6 +75,11 @@ class _LiveEmaState extends State<LiveEma> {
   Widget build(BuildContext context) {
     final actions = [
       IconButton(
+        tooltip: 'TradingView Chart',
+        icon: const Icon(Icons.public, size: 20),
+        onPressed: () => openTradingView(context, stock),
+      ),
+      IconButton(
         tooltip: 'Fundamentals & Research',
         icon: const Icon(Icons.analytics_outlined),
         onPressed: () => openResearch(context, stock),
@@ -107,6 +112,7 @@ class _LiveEmaState extends State<LiveEma> {
           dates: dates,
           daily: closes,
           candles: candles,
+          stock: stock,
           name: sample ? '${stock.name} (SAMPLE)' : stock.name,
           sample: sample,
           actions: actions,

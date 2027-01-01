@@ -9,12 +9,12 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: subosito/flutter-action@v2
         with: { channel: stable }
-      - run: flutter create --platforms=android --org com.stoxs --project-name stoxs .
-      - run: sed -i 's/android:label="stoxs"/android:label="Stoxs"/' android/app/src/main/AndroidManifest.xml
+      - run: flutter create --platforms=android --org com.jannivesh --project-name jan_nivesh .
+      - run: sed -i 's/android:label="jan_nivesh"/android:label="Jan Nivesh"/' android/app/src/main/AndroidManifest.xml
       - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
-          name: stoxs
+          name: jan-nivesh-apk
           path: build/app/outputs/flutter-apk/app-release.apk
       - run: flutter test
